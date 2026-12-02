@@ -25,6 +25,169 @@
     box.appendChild(h("div", attrs, kids));
   }
 
+  function loadPdfJs() {
+    if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+
+    return new Promise(function (resolve, reject) {
+      var script = document.createElement("script");
+      script.src =
+        "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js";
+      script.async = true;
+      script.onload = function () {
+        if (window.pdfjsLib) resolve(window.pdfjsLib);
+        else reject(new Error("The PDF preview library could not be started."));
+      };
+      script.onerror = function () {
+        reject(new Error("The PDF preview library could not be loaded."));
+      };
+      document.head.appendChild(script);
+    });
+  }
+
+  function renderPdfPreview(host, url, courseCode) {
+    UI.clear(host);
+
+    var toolbar = h("div", { class: "pdf-preview-toolbar" });
+    var previous = h("button", {
+      class: "btn alt sm",
+      type: "button",
+      text: "Previous",
+      disabled: "",
+    });
+    var pageLabel = h("span", {
+      class: "pdf-page-label",
+      role: "status",
+      text: "Loading PDF…",
+    });
+    var next = h("button", {
+      class: "btn alt sm",
+      type: "button",
+      text: "Next",
+      disabled: "",
+    });
+    toolbar.appendChild(previous);
+    toolbar.appendChild(pageLabel);
+    toolbar.appendChild(next);
+
+    var pageWrap = h("div", { class: "pdf-page-wrap" });
+    var canvas = document.createElement("canvas");
+    canvas.className = "pdf-page-canvas";
+    canvas.setAttribute("aria-label", "PDF page preview");
+    pageWrap.appendChild(canvas);
+
+    var status = h("p", {
+      class: "pdf-preview-status muted",
+      role: "status",
+      text: "Preparing the question paper preview…",
+    });
+
+    host.appendChild(toolbar);
+    host.appendChild(status);
+    host.appendChild(pageWrap);
+
+    var pdf = null;
+    var currentPage = 1;
+    var renderVersion = 0;
+
+    function updateControls() {
+      pageLabel.textContent = pdf
+        ? "Page " + currentPage + " of " + pdf.numPages
+        : "Loading PDF…";
+      previous.disabled = !pdf || currentPage <= 1;
+      next.disabled = !pdf || currentPage >= pdf.numPages;
+    }
+
+    function renderPage() {
+      if (!pdf) return;
+      var version = ++renderVersion;
+      updateControls();
+      status.textContent = "Rendering page " + currentPage + "…";
+      status.hidden = false;
+
+      pdf.getPage(currentPage).then(function (page) {
+        if (version !== renderVersion) return;
+
+        var baseViewport = page.getViewport({ scale: 1 });
+        var availableWidth = Math.max(240, pageWrap.clientWidth - 24);
+        var scale = Math.min(2, availableWidth / baseViewport.width);
+        var viewport = page.getViewport({ scale: scale });
+        var pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+        var context = canvas.getContext("2d");
+
+        canvas.width = Math.floor(viewport.width * pixelRatio);
+        canvas.height = Math.floor(viewport.height * pixelRatio);
+        canvas.style.width = Math.floor(viewport.width) + "px";
+        canvas.style.height = Math.floor(viewport.height) + "px";
+
+        var transform =
+          pixelRatio === 1 ? null : [pixelRatio, 0, 0, pixelRatio, 0, 0];
+
+        return page.render({
+          canvasContext: context,
+          viewport: viewport,
+          transform: transform,
+        }).promise;
+      }).then(function () {
+        if (version !== renderVersion) return;
+        status.hidden = true;
+        updateControls();
+      }).catch(function () {
+        if (version !== renderVersion) return;
+        status.textContent =
+          "This page could not be displayed. You can still open the PDF in a new tab.";
+        status.hidden = false;
+      });
+    }
+
+    previous.addEventListener("click", function () {
+      if (pdf && currentPage > 1) {
+        currentPage--;
+        renderPage();
+      }
+    });
+    next.addEventListener("click", function () {
+      if (pdf && currentPage < pdf.numPages) {
+        currentPage++;
+        renderPage();
+      }
+    });
+
+    loadPdfJs().then(function (pdfjs) {
+      pdfjs.GlobalWorkerOptions.workerSrc =
+        "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js";
+
+      return pdfjs.getDocument({
+        url: url,
+        disableRange: true,
+        disableStream: true,
+        isEvalSupported: false,
+      }).promise;
+    }).then(function (documentPdf) {
+      pdf = documentPdf;
+      currentPage = 1;
+      updateControls();
+      renderPage();
+    }).catch(function () {
+      UI.clear(host);
+      host.appendChild(
+        h("p", {
+          class: "pdf-preview-status",
+          role: "alert",
+          text: "The PDF preview could not be loaded. Please use the download button or open the file in a new tab.",
+        }),
+      );
+      host.appendChild(
+        h("a", {
+          class: "btn alt",
+          href: url,
+          target: "_blank",
+          rel: "noopener",
+          text: "Open PDF in a new tab",
+        }),
+      );
+    });
+  }
+
   function show(x) {
     document.title =
       x.courseCode + " " + x.courseTitle + " | " + OGA.getSettings().siteName;
@@ -47,8 +210,8 @@
       dl.appendChild(h("dd", { text: r[1] }));
     });
 
-    var downloadHref = OGA.fileUrl(x.id, true),
-      previewHref = OGA.fileUrl(x.id, false);
+    var downloadHref = OGA.fileUrl(x.id, true);
+    var previewHref = OGA.fileUrl(x.id, false);
     var action = x.hasDocument
       ? h("a", { class: "btn", href: downloadHref, text: "Download" })
       : h("button", {
@@ -57,23 +220,22 @@
           disabled: "",
           text: "Download unavailable",
         });
-    var preview = x.hasDocument
-      ? h("div", { class: "preview" }, [
-          h("iframe", {
-            src: previewHref,
-            title: "Preview of " + x.courseCode,
-            loading: "lazy",
+
+    var preview = h("div", { class: "pdf-preview" });
+    if (x.hasDocument) {
+      renderPdfPreview(preview, previewHref, x.courseCode);
+    } else {
+      preview.appendChild(
+        h("div", {}, [
+          h("strong", { text: "No document to preview" }),
+          h("p", {
+            class: "muted",
+            text: "The document for this question has not been uploaded yet.",
           }),
-        ])
-      : h("div", { class: "preview" }, [
-          h("div", {}, [
-            h("strong", { text: "No document to preview" }),
-            h("p", {
-              class: "muted",
-              text: "The document for this question has not been uploaded yet.",
-            }),
-          ]),
-        ]);
+        ]),
+      );
+    }
+
     UI.clear(box);
     box.appendChild(
       h("div", {}, [
@@ -89,7 +251,7 @@
                     href: previewHref,
                     target: "_blank",
                     rel: "noopener",
-                    text: "Preview blank? Open the file in a new tab.",
+                    text: "Open the original PDF in a new tab.",
                   }),
                 ])
               : null,
