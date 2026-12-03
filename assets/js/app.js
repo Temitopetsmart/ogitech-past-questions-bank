@@ -55,9 +55,9 @@
         ":wght@400;500;600;700&display=swap";
       r.setProperty("--font", "'" + t.font + "',system-ui,sans-serif");
     } else r.removeProperty("--font");
-    document.title =
-      (document.body.dataset.title ? document.body.dataset.title + " | " : "") +
-      s.siteName;
+    document.title = document.body.dataset.title
+      ? document.body.dataset.title + " | " + s.shortName + " SUG Past Questions Bank"
+      : s.shortName + " SUG Past Questions Bank | Past Examination Questions";
     var m = document.querySelector("meta[name=description]");
     if (m) m.setAttribute("content", s.metaDescription || "");
   }
