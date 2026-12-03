@@ -1,6 +1,6 @@
 "use strict";
 
-var CACHE_NAME = "ogitech-pqb-shell-v1";
+var CACHE_NAME = "ogitech-pqb-shell-v2";
 var APP_SHELL = [
   "./",
   "./index.html",
@@ -12,6 +12,8 @@ var APP_SHELL = [
   "./request-question.html",
   "./offline.html",
   "./manifest.webmanifest",
+  "./pwa-icon.php?size=192",
+  "./pwa-icon.php?size=512",
   "./assets/css/style.css",
   "./assets/css/pages.css",
   "./assets/js/store.js",
