@@ -15,6 +15,7 @@ var APP_SHELL = [
   "./assets/css/style.css",
   "./assets/css/pages.css",
   "./assets/js/store.js",
+  "./assets/js/validation.js",
   "./assets/js/app.js",
   "./assets/js/browse.js",
   "./assets/js/details.js",
