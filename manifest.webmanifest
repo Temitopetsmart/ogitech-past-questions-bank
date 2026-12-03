@@ -1,0 +1,28 @@
+{
+  "id": "./",
+  "name": "OGITECH SUG Past Questions Bank",
+  "short_name": "OGITECH PQB",
+  "description": "Find, preview and download OGITECH past examination questions.",
+  "lang": "en-NG",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#ffffff",
+  "theme_color": "#0b5d34",
+  "categories": ["education", "books", "productivity"],
+  "icons": [
+    {
+      "src": "assets/images/logo.png",
+      "sizes": "any",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/images/logo.png",
+      "sizes": "any",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
