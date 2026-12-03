@@ -10,19 +10,17 @@
   "orientation": "portrait-primary",
   "background_color": "#ffffff",
   "theme_color": "#0b5d34",
-  "categories": ["education", "books", "productivity"],
+  "categories": [
+    "education",
+    "books",
+    "productivity"
+  ],
   "icons": [
     {
       "src": "assets/images/logo.png",
-      "sizes": "any",
+      "sizes": "447x447",
       "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "assets/images/logo.png",
-      "sizes": "any",
-      "type": "image/png",
-      "purpose": "maskable"
+      "purpose": "any maskable"
     }
   ]
 }
