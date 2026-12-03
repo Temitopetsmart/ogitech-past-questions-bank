@@ -1,5 +1,6 @@
 # Web server hardening for the Past Questions Bank (Apache). Requires AllowOverride All (the XAMPP default).
 Options -Indexes
+AddType application/manifest+json .webmanifest
 ServerSignature Off
 
 # Never serve project files that are not part of the website.
