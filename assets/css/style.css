@@ -1527,3 +1527,87 @@ h3 {
     flex-basis: 100%;
   }
 }
+
+
+/* Install app suggestion */
+.pwa-install-banner {
+  position: fixed;
+  z-index: 9999;
+  left: 16px;
+  right: 16px;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 620px;
+  margin: 0 auto;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+  color: var(--text);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, .18);
+}
+.pwa-install-banner[hidden],
+.pwa-install-banner [hidden] {
+  display: none !important;
+}
+.pwa-install-banner > img {
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  border-radius: 9px;
+}
+.pwa-install-copy {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 3px;
+}
+.pwa-install-copy strong {
+  font-size: .94rem;
+}
+.pwa-install-copy span {
+  color: var(--muted);
+  font-size: .78rem;
+  line-height: 1.35;
+}
+.pwa-install-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.pwa-install-button {
+  min-height: 38px;
+  padding: .4rem .75rem;
+  white-space: nowrap;
+}
+.pwa-install-close {
+  width: 34px;
+  height: 38px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 1.45rem;
+  cursor: pointer;
+}
+.pwa-ios-help {
+  display: none;
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--muted);
+  font-size: .8rem;
+  line-height: 1.4;
+}
+@media (max-width: 480px) {
+  .pwa-install-banner {
+    flex-wrap: wrap;
+    left: 10px;
+    right: 10px;
+    gap: 9px;
+  }
+  .pwa-install-banner:has(.pwa-ios-help:not([hidden])) .pwa-ios-help {
+    display: block;
+  }
+}
